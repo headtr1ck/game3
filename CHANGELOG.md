@@ -5,6 +5,8 @@ that of its release.
 
 ## Unreleased
 
+## 0.3.7 - 2027-01-02
+
 ### Added
 
 - Whenever you improve something in the workshop, Reyes, Dr. Nwosu or Tally has something to say about just that step:
