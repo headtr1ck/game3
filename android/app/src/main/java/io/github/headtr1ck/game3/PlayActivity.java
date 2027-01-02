@@ -1,6 +1,8 @@
 package io.github.headtr1ck.game3;
 
+import android.content.ActivityNotFoundException;
 import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.system.ErrnoException;
@@ -11,6 +13,7 @@ import android.view.DisplayCutout;
 import android.view.RoundedCorner;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.widget.Toast;
 
 import com.google.androidgamesdk.GameActivity;
 
@@ -70,6 +73,17 @@ public class PlayActivity extends GameActivity {
         } catch (ErrnoException e) {
             Log.w("game3", "the game doesn't know of the camera's hole", e);
         }
+    }
+
+    /** Called by the game (see feedback.rs), from a thread of its own. */
+    public void openForm(String address) {
+        runOnUiThread(() -> {
+            try {
+                startActivity(IssueLink.open(IssueLink.phone(Uri.parse(address))));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "There is no browser on this phone", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void hideSystemBars() {

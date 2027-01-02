@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use game3_sim::kinds::{Enemy, Tower};
 use game3_sim::powers::Power;
 
+use crate::feedback::Topic;
 use crate::workshop::Bench;
 
 pub const NIGHT: Color = Color::srgb(0.035, 0.030, 0.075);
@@ -38,6 +39,8 @@ pub enum Screen {
     Graphics,
     /// Also there: what only helps to find mistakes.
     Advanced,
+    /// Also there: for those who have something to say.
+    Feedback,
     Battle,
 }
 
@@ -93,6 +96,8 @@ pub enum Act {
     Pause,
     /// Measures what each setting of the picture costs, in the fight that waits.
     Compare,
+    /// Opens a form in the browser.
+    Tell(Topic),
     Again,
     Leave,
     Next,

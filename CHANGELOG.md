@@ -9,6 +9,8 @@ that of its release.
 
 - After a crash, "Report it on GitHub" opens a form in the browser in which your phone, its Android and what is known of
   the crash are filled in already. You still decide whether to post it.
+- **Feedback**, in the settings: if something is wrong or you have an idea, it opens such a form as well, with your phone,
+  the version of the game and, in the middle of a fight, the level, the wave and your towers.
 
 ## 0.3.7 - 2027-01-02
 

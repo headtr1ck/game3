@@ -19,6 +19,7 @@ mod debug;
 mod device;
 mod dress;
 mod effects;
+mod feedback;
 mod fire;
 mod fps;
 mod hologram;

@@ -2807,6 +2807,7 @@ version = "0.3.7"
 dependencies = [
  "bevy",
  "game3-sim",
+ "jni 0.22.5",
  "serde",
  "serde_json",
  "wgpu-hal",

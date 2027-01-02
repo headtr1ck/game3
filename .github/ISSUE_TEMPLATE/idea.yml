@@ -6,10 +6,17 @@ body:
     id: idea
     attributes:
       label: What would you like?
+      description: And what would be better then?
     validations:
       required: true
   - type: textarea
-    id: why
+    id: where
     attributes:
-      label: What would be better then?
-      description: For a level that is too hard or too easy, its number and the towers you took are a great help.
+      label: Is it about a certain level?
+      description: Then its number and the towers you took are a great help.
+  - type: input
+    id: version
+    attributes:
+      label: Version of the game
+      description: At the bottom of the game's settings.
+      placeholder: 0.3.7

@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Emberhex TD crash", report));
             }
             try {
-                startActivity(link.open());
+                startActivity(IssueLink.open(link.uri));
             } catch (ActivityNotFoundException e) {
                 share(report); // there is no browser
             }

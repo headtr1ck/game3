@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 
-/** A link to GitHub's form for problems, with all in it that the game knows itself. */
+/** Links to GitHub's forms for problems and ideas, with all in them that the game and the phone know themselves. */
 final class IssueLink {
     private static final String FORM = "https://github.com/headtr1ck/emberhex-td/issues/new";
     /** GitHub takes no more, and who isn't logged in there is sent on with the whole link wrapped into another. */
@@ -33,18 +33,24 @@ final class IssueLink {
 
     /** The names are those of the fields in .github/ISSUE_TEMPLATE/problem.yml. */
     private static Uri with(Context context, String report) {
-        return Uri.parse(FORM).buildUpon()
+        return phone(Uri.parse(FORM)).buildUpon()
                 .appendQueryParameter("template", "problem.yml")
                 .appendQueryParameter("title", "Crash on " + Build.MODEL)
-                .appendQueryParameter("phone", Build.MANUFACTURER + " " + Build.MODEL)
-                .appendQueryParameter("android", Build.VERSION.RELEASE)
                 .appendQueryParameter("version", CrashReport.version(context))
                 .appendQueryParameter("report", report)
                 .build();
     }
 
+    /** The same link, with the phone and its Android in it. */
+    static Uri phone(Uri uri) {
+        return uri.buildUpon()
+                .appendQueryParameter("phone", Build.MANUFACTURER + " " + Build.MODEL)
+                .appendQueryParameter("android", Build.VERSION.RELEASE)
+                .build();
+    }
+
     /** Opens it in the browser, even if there is an app for GitHub: that may not fill in the form. */
-    Intent open() {
+    static Intent open(Uri uri) {
         Intent open = new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE);
         open.setSelector(new Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null)).addCategory(Intent.CATEGORY_BROWSABLE));
         return open;

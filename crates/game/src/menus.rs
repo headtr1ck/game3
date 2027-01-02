@@ -14,6 +14,7 @@ use crate::better;
 use crate::board::BIOMES;
 use crate::debug::Compare;
 use crate::device::Shaders;
+use crate::feedback::{self, Topic};
 use crate::hud::{self, Hud, wide};
 use crate::models::Models;
 use crate::save::Progress;
@@ -216,7 +217,7 @@ fn act(
                 None
             }
             Screen::Settings => Some(Act::Go(behind_settings(battle.as_deref()))),
-            Screen::Graphics | Screen::Advanced => Some(Act::Go(Screen::Settings)),
+            Screen::Graphics | Screen::Advanced | Screen::Feedback => Some(Act::Go(Screen::Settings)),
             Screen::Levels | Screen::Workshop | Screen::Archive => Some(Act::Go(Screen::Menu)),
             Screen::Story => Some(Act::Skip),
             Screen::Briefing => Some(Act::Go(Screen::Levels)),
@@ -371,6 +372,7 @@ fn act(
                 let settings = world.resource::<Progress>().settings.clone();
                 world.resource_mut::<Compare>().start(&settings);
             }),
+            Act::Tell(topic) => feedback::open(&feedback::address(topic, battle.as_deref())),
             Act::Again => {
                 if let Some(b) = &battle {
                     commands.insert_resource(Begin {
@@ -482,7 +484,7 @@ fn tune(nav: Res<Nav>, battle: Option<Res<Battle>>, mut sounds: ResMut<Sounds>, 
     let before = sounds.music;
     sounds.music = match (nav.screen, battle) {
         (Screen::Loading, _) => "",
-        (Screen::Battle | Screen::Settings | Screen::Graphics | Screen::Advanced, Some(b)) if b.demo.is_none() => {
+        (Screen::Battle | Screen::Settings | Screen::Graphics | Screen::Advanced | Screen::Feedback, Some(b)) if b.demo.is_none() => {
             let boss = b.sim.creatures.iter().find(|c| c.boss());
             if let Some(boss) = boss {
                 *since = 0.0;
@@ -580,6 +582,7 @@ fn draw(
             Screen::Story => story::draw(p, &art, &voice, nav.note, nav.line),
             Screen::Graphics => graphics(p, &art, &progress, at),
             Screen::Advanced => advanced(p, &art, &progress, at),
+            Screen::Feedback => tell(p, &art, at),
             Screen::Settings => settings(p, &art, &progress, at, behind_settings(battle.as_deref())),
             Screen::Battle => {}
         });
@@ -1025,6 +1028,7 @@ fn settings(p: &mut ChildSpawnerCommands, art: &Art, progress: &Progress, at: Ve
         }
         switch(l, art, Setting::Shake, ("Shaking", "The view shakes with heavy blows"), s.shake);
         wide(l, art, Act::Go(Screen::Graphics), Kind::Plain, "GRAPHICS");
+        wide(l, art, Act::Go(Screen::Feedback), Kind::Plain, "FEEDBACK");
         let build = option_env!("GAME3_BUILD").unwrap_or("local");
         l.spawn(art.text(
             format!("{} {}, build {build}. Free and open source under the MIT license: github.com/headtr1ck/emberhex-td", crate::NAME, env!("CARGO_PKG_VERSION")),
@@ -1059,6 +1063,17 @@ fn advanced(p: &mut ChildSpawnerCommands, art: &Art, progress: &Progress, at: Ve
         switch(l, art, Setting::Debug, ("Debug overlay", "How long each part of a picture takes"), progress.settings.debug);
         let about = "The overlay helps to find out why the game is slow, and costs a little speed itself. The times of the graphics chip come after a \
                      restart of the game. While it is on, the pause of a fight has a button that measures what each setting costs.";
+        l.spawn(art.text(about, 13.0, DIM));
+    });
+}
+
+fn tell(p: &mut ChildSpawnerCommands, art: &Art, at: Vec2) {
+    title(p, art, Screen::Settings, "FEEDBACK", None);
+    list(p, at, 10.0).with_children(|l| {
+        wide(l, art, Act::Tell(Topic::Problem), Kind::Plain, "SOMETHING IS WRONG");
+        wide(l, art, Act::Tell(Topic::Idea), Kind::Plain, "I HAVE AN IDEA");
+        let about = "Opens a form on GitHub in your browser. Your phone, the version of the game and the fight you are in are filled in already. \
+                     Nothing is posted before you do it there. It takes an account, and everybody can read it.";
         l.spawn(art.text(about, 13.0, DIM));
     });
 }
