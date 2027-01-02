@@ -23,15 +23,18 @@ must() {
   now=$(adb shell pidof $app)
   [ -n "$now" ] && [ "$now" = "$1" ] || { echo "::error::$2: the game is gone (it was $1, now it is ${now:-nothing})"; wrong=1; }
 }
+# seen WHEN: the game is what one sees, and not the black window in front of it. If not, where all its threads are
+seen() {
+  adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q PlayActivity && return
+  echo "::warning::$1: the game does not come back"
+  adb shell debuggerd -b $(adb shell pidof $app) > "launch/stuck${1// /_}.txt"
+}
+adb root > /dev/null; sleep 4; adb wait-for-device
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
 sleep 5; first=$(adb shell pidof $app)
 for t in 1 2 3 4 5; do sleep 40; shot play$t; done
 must "$first" "In the menu"
-echo "== back from the home screen by its icon"
-adb shell input keyevent HOME; sleep 6
-adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 25; shot back
-must "$first" "Back from the home screen"
 echo "== to the form for feedback and back"
 adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
 adb shell am set-debug-app --persistent com.android.chrome
@@ -45,9 +48,12 @@ for at in "924 2220" "540 1138" "540 374"; do adb shell input swipe $at $at 900;
 sleep 15; shot tell; browser
 adb shell am force-stop com.android.chrome
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 20; shot told
-must "$first" "Back from the browser"
+must "$first" "Back from the browser"; seen "Back from the browser"
+echo "== back from the home screen by its icon"
+adb shell input keyevent HOME; sleep 6
+adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 25; shot back
+must "$first" "Back from the home screen"; seen "Back from the home screen"
 echo "== killed like by a fault in the driver"
-adb root > /dev/null; sleep 4; adb wait-for-device
 adb shell kill -11 $(adb shell pidof $app); sleep 15
 adb shell am force-stop $app
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot report
@@ -55,6 +61,7 @@ adb shell uiautomator dump /sdcard/ui.xml > /dev/null; adb shell cat /sdcard/ui.
 # touch_on WORDS: the button with these words in the crash report
 touch_on() {
   at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -i "text=\"$1\"" | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  [ -n "$at" ] || { echo "::error::There is no button \"$1\""; wrong=1; return; }
   set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 echo "== to the form on GitHub and back"
