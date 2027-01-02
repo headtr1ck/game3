@@ -3,7 +3,8 @@ name: Release
 # Makes a release of the newest version in CHANGELOG.md, which Obtainium then offers on the phone:
 #
 #   tools/release.py 0.2.0          the version, everywhere it is named; then commit and push
-#   gh workflow run android.yml     builds it, starts it on an emulator, and only then releases it
+#   gh workflow run android.yml     builds it, starts it on an emulator, and only then releases it,
+#                                   here and on itch.io (docs/itch/page.md)
 #
 # (Don't push changes to workflows while this runs: GitHub then refuses to make the tag. And the name of
 # this file has to stay, since Android tells newer builds by the number of the run.)
@@ -142,3 +143,23 @@ jobs:
       - run: |
           python3 tools/release.py --notes > notes.md
           gh release create "v$VERSION" emberhex-td-*.apk --target "$GITHUB_SHA" --title "Emberhex TD $VERSION" --notes-file notes.md
+
+  itch:
+    name: To itch.io
+    needs: [ready, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+      - name: Their tool for it, always the same one
+        run: |
+          curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/15.32.0/archive/default
+          echo "2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5  butler.zip" | sha256sum --check
+          unzip -q butler.zip -d butler
+      - env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler/butler push "emberhex-td-$VERSION.apk" headtrick/emberhex-td:android --userversion "$VERSION"
