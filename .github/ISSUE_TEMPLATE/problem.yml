@@ -1,0 +1,59 @@
+name: Something is wrong
+description: A crash, a mistake, something that looks odd or runs slowly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? A screenshot or a short video often says more than words; just drop it in here.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the game, and how can it be seen again?
+      placeholder: |
+        Level 24, wave 6, with two flamethrowers.
+        1. Touch a tower
+        2. ...
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      placeholder: Pixel 9 Pro
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: In the phone's settings, under "About phone".
+      placeholder: "16"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the game
+      description: At the bottom of the game's settings.
+      placeholder: 0.3.7
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you get it?
+      options:
+        - Obtainium
+        - itch.io
+        - GitHub
+        - I built it myself
+  - type: textarea
+    id: report
+    attributes:
+      label: Crash report
+      description: >-
+        After a crash the game shows a report when you next start it. "Share the report" lets you copy it. Everybody can
+        read what you put here, so have a look at it first.
+      render: text
