@@ -54,6 +54,9 @@ adb shell input keyevent HOME; sleep 6
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 25; shot back
 must "$first" "Back from the home screen"; seen "Back from the home screen"
 echo "== killed like by a fault in the driver"
+# (begun anew: the graphics of the emulator often hang after the home screen, and Android starts a game that dies then
+# again by itself, which shows the report before anybody looks)
+adb shell am force-stop $app; adb shell am start -W -n $app/.MainActivity; sleep 60; shot anew
 adb shell kill -11 $(adb shell pidof $app); sleep 15
 adb shell am force-stop $app
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot report
