@@ -5,6 +5,7 @@
 [![Check](https://github.com/headtr1ck/emberhex-td/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/headtr1ck/emberhex-td/actions/workflows/check.yml)
 [![Release](https://img.shields.io/github/v/release/headtr1ck/emberhex-td?color=ff8a2a)](https://github.com/headtr1ck/emberhex-td/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/headtr1ck/emberhex-td/total?color=ff8a2a)](https://github.com/headtr1ck/emberhex-td/releases)
+[![itch.io](https://img.shields.io/badge/itch.io-Emberhex_TD-fa5c5c?logo=itchdotio&logoColor=white)](https://headtrick.itch.io/emberhex-td)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3ddc84?logo=android&logoColor=white)](#on-the-phone)
 [![Bevy 0.20](https://img.shields.io/badge/Bevy-0.20-232326?logo=bevy&logoColor=white)](https://bevy.org)
 [![Licence: MIT](https://img.shields.io/github/license/headtr1ck/emberhex-td?color=blue)](LICENSE)
@@ -34,7 +35,8 @@ heal, burst, burrow or get up again.
 ## On the phone
 
 Add this repository's address in [Obtainium](https://github.com/ImranR98/Obtainium), or download
-the APK from the [latest release](../../releases/latest). It needs Android 12 or later on a 64-bit
+the APK from [itch.io](https://headtrick.itch.io/emberhex-td) or the
+[latest release](../../releases/latest); it is the same file everywhere. It needs Android 12 or later on a 64-bit
 ARM phone. What each version brings is in the [changelog](CHANGELOG.md).
 
 ## On the desktop
