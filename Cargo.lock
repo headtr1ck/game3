@@ -2803,7 +2803,7 @@ dependencies = [
 
 [[package]]
 name = "game3"
-version = "0.3.7"
+version = "0.3.8"
 dependencies = [
  "bevy",
  "game3-sim",
@@ -2815,7 +2815,7 @@ dependencies = [
 
 [[package]]
 name = "game3-sim"
-version = "0.3.7"
+version = "0.3.8"
 dependencies = [
  "serde",
  "serde_json",

@@ -5,6 +5,8 @@ that of its release.
 
 ## Unreleased
 
+## 0.3.8 - 2027-01-02
+
 ### Added
 
 - After a crash, "Report it on GitHub" opens a form in the browser in which your phone, its Android and what is known of
