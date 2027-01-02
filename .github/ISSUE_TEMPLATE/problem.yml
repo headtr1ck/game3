@@ -53,7 +53,5 @@ body:
     id: report
     attributes:
       label: Crash report
-      description: >-
-        After a crash the game shows a report when you next start it, and "Report it on GitHub" there puts it in here for
-        you. Everybody can read what you post, so have a look at it first.
+      description: The game fills this in after a crash. Otherwise leave it empty.
       render: text
