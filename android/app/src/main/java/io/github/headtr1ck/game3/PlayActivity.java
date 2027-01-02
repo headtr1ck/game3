@@ -2,7 +2,6 @@ package io.github.headtr1ck.game3;
 
 import android.content.ActivityNotFoundException;
 import android.graphics.Rect;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.system.ErrnoException;
@@ -79,7 +78,7 @@ public class PlayActivity extends GameActivity {
     public void openForm(String address) {
         runOnUiThread(() -> {
             try {
-                startActivity(IssueLink.open(IssueLink.phone(Uri.parse(address))));
+                startActivity(IssueLink.open(IssueLink.phone(address)));
             } catch (ActivityNotFoundException e) {
                 Toast.makeText(this, "There is no browser on this phone", Toast.LENGTH_LONG).show();
             }

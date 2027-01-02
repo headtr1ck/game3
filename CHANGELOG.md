@@ -5,6 +5,11 @@ that of its release.
 
 ## Unreleased
 
+### Fixed
+
+- Feedback and crash reports arrive on GitHub with everything written in them already, in GitHub's app as well. The app
+  only showed the list of forms, and all that the game had filled in was lost.
+
 ## 0.3.8 - 2027-01-02
 
 ### Added

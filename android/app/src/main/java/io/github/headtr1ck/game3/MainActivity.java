@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         page.addView(button("Report it on GitHub", () -> {
-            IssueLink link = new IssueLink(this, report);
+            IssueLink link = new IssueLink(report);
             if (link.cut) {
                 getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Emberhex TD crash", report));
             }

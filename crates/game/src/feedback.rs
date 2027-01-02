@@ -1,12 +1,12 @@
-//! What players have to say: a button opens a form on GitHub, with all in it that the game knows itself. (After a crash
-//! the form is opened before the game begins, see `IssueLink.java`.)
+//! What players have to say: a button begins an issue on GitHub, with all in it that the game knows itself. (After a
+//! crash that is done before the game begins, see `IssueLink.java`.)
 
 use game3_sim::kinds::{TOP, Tower, path};
 use game3_sim::levels::LEVELS;
 
 use crate::battle::Battle;
 
-const FORMS: &str = "https://github.com/headtr1ck/emberhex-td/issues/new";
+const NEW: &str = "https://github.com/headtr1ck/emberhex-td/issues/new";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Topic {
@@ -14,17 +14,18 @@ pub enum Topic {
     Idea,
 }
 
-/// Where the form is, and what is in it. The names are those of the fields in `.github/ISSUE_TEMPLATE`.
+/// A new issue with a question and all that the game knows. It has to end with the words: `PlayActivity` adds the phone
+/// and its Android to them. (Fields of a form would be lost where GitHub's own app opens the link.)
 pub fn address(topic: Topic, battle: Option<&Battle>) -> String {
-    let form = match topic {
-        Topic::Problem => "problem.yml",
-        Topic::Idea => "idea.yml",
+    let question = match topic {
+        Topic::Problem => "What happened, and what did you expect instead?",
+        Topic::Idea => "What would you like, and what would be better then?",
     };
-    let mut all = format!("{FORMS}?template={form}&version={}", env!("CARGO_PKG_VERSION"));
+    let mut words = format!("{question}\n\n\n\nVersion: {}", env!("CARGO_PKG_VERSION"));
     if let Some(b) = battle.filter(|b| b.demo.is_none()) {
-        all += &format!("&where={}", escaped(&place(b)));
+        words += &format!("\nWhere: {}", place(b));
     }
-    all
+    format!("{NEW}?body={}", escaped(&words))
 }
 
 /// Which fight it is, how far it has come, and with what.
@@ -57,7 +58,7 @@ fn escaped(words: &str) -> String {
     words.bytes().map(|b| if as_it_is(b) { char::from(b).to_string() } else { format!("%{b:02X}") }).collect()
 }
 
-/// Opens it in the browser. `PlayActivity` adds the phone and its Android.
+/// Opens it in the browser, or in GitHub's app. `PlayActivity` adds the phone and its Android.
 #[cfg(target_os = "android")]
 pub fn open(address: &str) {
     use jni::objects::{JObject, JValue};
@@ -74,7 +75,7 @@ pub fn open(address: &str) {
         Ok(())
     });
     if let Err(e) = done {
-        bevy::log::warn!("the form can't be opened: {e}");
+        bevy::log::warn!("the issue can't be opened: {e}");
     }
 }
 

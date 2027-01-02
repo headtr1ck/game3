@@ -1072,7 +1072,7 @@ fn tell(p: &mut ChildSpawnerCommands, art: &Art, at: Vec2) {
     list(p, at, 10.0).with_children(|l| {
         wide(l, art, Act::Tell(Topic::Problem), Kind::Plain, "SOMETHING IS WRONG");
         wide(l, art, Act::Tell(Topic::Idea), Kind::Plain, "I HAVE AN IDEA");
-        let about = "Opens a form on GitHub in your browser. Your phone, the version of the game and the fight you are in are filled in already. \
+        let about = "Opens GitHub, in your browser or its app. Your phone, the version of the game and the fight you are in are written there already. \
                      Nothing is posted before you do it there. It takes an account, and everybody can read it.";
         l.spawn(art.text(about, 13.0, DIM));
     });

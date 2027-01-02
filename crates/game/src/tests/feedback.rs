@@ -12,24 +12,26 @@ fn told(g: &Game, topic: Topic) -> String {
 }
 
 #[test]
-fn a_form_knows_the_version_and_nothing_of_the_fight_behind_the_menu() {
+fn an_issue_knows_the_version_and_nothing_of_the_fight_behind_the_menu() {
     let mut g = Game::new();
     g.tap(Act::Go(Screen::Settings));
     g.find(Act::Go(Screen::Feedback));
     g.tap(Act::Tell(Topic::Problem));
     g.tap(Act::Tell(Topic::Idea));
-    let version = format!("&version={}", env!("CARGO_PKG_VERSION"));
-    assert!(told(&g, Topic::Problem).ends_with(&format!("/issues/new?template=problem.yml{version}")), "{}", told(&g, Topic::Problem));
-    assert!(told(&g, Topic::Idea).ends_with(&format!("/issues/new?template=idea.yml{version}")));
+    let version = format!("%0A%0A%0A%0AVersion%3A%20{}", env!("CARGO_PKG_VERSION"));
+    for (topic, asks) in [(Topic::Problem, "What%20happened"), (Topic::Idea, "What%20would%20you%20like")] {
+        let all = told(&g, topic);
+        assert!(all.contains(&format!("/issues/new?body={asks}")) && all.ends_with(&version), "{all}");
+    }
     g.key(KeyCode::Escape);
     assert_eq!(g.screen(), Screen::Settings);
 }
 
 #[test]
-fn a_form_opened_in_a_fight_tells_which_one_and_with_what() {
+fn an_issue_opened_in_a_fight_tells_which_one_and_with_what() {
     let mut g = Game::new();
     at_level(&mut g, 23, &[Tower::Flamer, Tower::Pulse]);
-    assert!(told(&g, Topic::Idea).ends_with("&where=Level%2024%20%28Hot%20Blood%29%2C%20wave%200%3A%20no%20towers%20yet"));
+    assert!(told(&g, Topic::Idea).ends_with("%0AWhere%3A%20Level%2024%20%28Hot%20Blood%29%2C%20wave%200%3A%20no%20towers%20yet"));
     build_along(&mut g, &[Tower::Pulse, Tower::Pulse, Tower::Flamer], 1, 0);
     let all = told(&g, Topic::Problem);
     assert!(all.ends_with("%3A%202%20Pulse%20Gun%2C%201%20Flamethrower"), "{all}");
@@ -41,7 +43,7 @@ fn a_form_opened_in_a_fight_tells_which_one_and_with_what() {
 }
 
 #[test]
-fn a_form_tells_endless_missions_and_last_steps_by_their_names() {
+fn an_issue_tells_endless_missions_and_last_steps_by_their_names() {
     let mut g = Game::new();
     at_level(&mut g, 0, &[Tower::Flamer]);
     build_along(&mut g, &[Tower::Flamer], 4, 0);

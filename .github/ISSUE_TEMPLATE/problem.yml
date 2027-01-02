@@ -53,5 +53,5 @@ body:
     id: report
     attributes:
       label: Crash report
-      description: The game fills this in after a crash. Otherwise leave it empty.
+      description: If the game showed one after a crash, paste it here. Otherwise leave it empty.
       render: text

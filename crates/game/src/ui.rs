@@ -96,7 +96,7 @@ pub enum Act {
     Pause,
     /// Measures what each setting of the picture costs, in the fight that waits.
     Compare,
-    /// Opens a form in the browser.
+    /// Begins an issue on GitHub.
     Tell(Topic),
     Again,
     Leave,
