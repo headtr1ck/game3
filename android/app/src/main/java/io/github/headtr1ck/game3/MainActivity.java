@@ -3,6 +3,9 @@ package io.github.headtr1ck.game3;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -67,7 +70,7 @@ public class MainActivity extends Activity {
         page.setPadding(gap, 3 * gap, gap, 2 * gap);
 
         page.addView(text("The game crashed last time", 22, Color.WHITE));
-        page.addView(text("This is what is known about it. It helps to get it fixed.", 15, Color.rgb(166, 158, 201)));
+        page.addView(text("This is what is known about it. It helps to get it fixed. Nothing is sent by itself, and what you post on GitHub can be read by everybody.", 15, Color.rgb(166, 158, 201)));
 
         TextView details = text(report, 11, Color.rgb(214, 210, 235));
         details.setTypeface(Typeface.MONOSPACE);
@@ -76,14 +79,27 @@ public class MainActivity extends Activity {
         scroll.addView(details);
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        page.addView(button("Share the report", () -> {
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain");
-            send.putExtra(Intent.EXTRA_SUBJECT, "Emberhex TD crash");
-            send.putExtra(Intent.EXTRA_TEXT, report);
-            startActivity(Intent.createChooser(send, null));
+        page.addView(button("Report it on GitHub", () -> {
+            IssueLink link = new IssueLink(this, report);
+            if (link.cut) {
+                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Emberhex TD crash", report));
+            }
+            try {
+                startActivity(link.open());
+            } catch (ActivityNotFoundException e) {
+                share(report); // there is no browser
+            }
         }));
+        page.addView(button("Share the report", () -> share(report)));
         page.addView(button("Play", this::play));
         setContentView(page);
+    }
+
+    private void share(String report) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain");
+        send.putExtra(Intent.EXTRA_SUBJECT, "Emberhex TD crash");
+        send.putExtra(Intent.EXTRA_TEXT, report);
+        startActivity(Intent.createChooser(send, null));
     }
 
     private TextView text(String words, float size, int colour) {

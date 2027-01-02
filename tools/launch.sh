@@ -38,9 +38,20 @@ adb shell kill -11 $(adb shell pidof $app); sleep 15
 adb shell am force-stop $app
 adb shell am start -W -n $app/.MainActivity; sleep 8; shot report
 adb shell uiautomator dump /sdcard/ui.xml > /dev/null; adb shell cat /sdcard/ui.xml | grep -oE 'text="[^"]*"' | sed 's/&#10;/\n/g' | head -80
+# touch_on WORDS: the button with these words in the crash report
+touch_on() {
+  at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -i "text=\"$1\"" | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
+echo "== to the form on GitHub and back"
+adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent com.android.chrome
+touch_on "report it on github"; sleep 25; shot form
+adb shell dumpsys activity activities | grep -oE 'dat=https://github[^ ]*' | sort -u | head -3
+adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q $app && echo "::warning::The browser did not open"
+adb shell am start -W -n $app/.MainActivity --activity-reorder-to-front > /dev/null; adb shell am force-stop com.android.chrome; sleep 3; shot again
 echo "== and on to the game"
-at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -i 'text="play"' | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
-set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 5; second=$(adb shell pidof $app)
+touch_on play; sleep 5; second=$(adb shell pidof $app)
 sleep 60; shot after
 must "$second" "After a crash"
 adb logcat -d > launch/log.txt

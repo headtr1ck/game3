@@ -42,15 +42,18 @@ final class CrashReport {
         return new File(context.getFilesDir(), "trouble.txt");
     }
 
+    static String version(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "unknown";
+        }
+    }
+
     /** `exit` is null if Android knows of no crash. */
     static String write(Context context, ApplicationExitInfo exit) {
         StringBuilder out = new StringBuilder();
-        try {
-            String version = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
-            out.append("Emberhex TD, now ").append(version).append('\n');
-        } catch (Exception e) {
-            out.append("Emberhex TD\n");
-        }
+        out.append("Emberhex TD, now ").append(version(context)).append('\n');
         out.append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE).append(", ").append(Build.ID).append('\n');
         if (exit != null) {
             describe(exit, out);
