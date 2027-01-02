@@ -14,7 +14,7 @@
 //! of that kind (its name) shimmer, the nearest to where one looks or the first, or sends one if there is none,
 //! and `bursts` for a blast, `nearly N` until one has only N seconds left to its next shot, `hold N` lets nobody move for so long,
 //! `fps` prints how fast it runs, and with `GAME3_FAST` how long the graphics chip needs for each step.
-//! `count` tells how much there is to draw, `better LEVEL FORM` makes all towers that good.
+//! `count` tells how much there is to draw, `better LEVEL FORM` makes all towers that good. `ember N` leaves so much of it.
 //! `GAME3_SIZE=1280x2856` gives the window that size.
 //! `GAME3_HOLE="585 50 695 160 150"` pretends that the camera looks through there, and that the corners are so round.
 
@@ -416,6 +416,11 @@ fn play(
             (script.frames, script.time) = (0, 0.0);
         }
         "count" => commands.queue(count),
+        "ember" => {
+            if let Some(mut b) = battle {
+                b.sim.ember = number(1) as _;
+            }
+        }
         "better" => {
             // all towers, as if they had been upgraded
             if let Some(mut b) = battle {
