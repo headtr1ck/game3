@@ -34,6 +34,9 @@ heal, burst, burrow or get up again.
 
 ## On the phone
 
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80" align="middle">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/headtr1ck/emberhex-td)
+[<img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" height="54" align="middle">](https://headtrick.itch.io/emberhex-td)
+
 Add this repository's address in [Obtainium](https://github.com/ImranR98/Obtainium), or download
 the APK from [itch.io](https://headtrick.itch.io/emberhex-td) or the
 [latest release](../../releases/latest); it is the same file everywhere. It needs Android 12 or later on a 64-bit
