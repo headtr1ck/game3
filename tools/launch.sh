@@ -32,6 +32,20 @@ echo "== back from the home screen by its icon"
 adb shell input keyevent HOME; sleep 6
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 25; shot back
 must "$first" "Back from the home screen"
+echo "== to the form for feedback and back"
+adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent com.android.chrome
+# browser: it is there, and what it was asked for
+browser() {
+  adb shell dumpsys activity activities | grep -oE 'dat=https://github[^ ]*' | sort -u | head -3
+  adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q $app && echo "::warning::The browser did not open"
+}
+# (held for a while, since there are few pictures a second here) Settings, Feedback, Something is wrong
+for at in "924 2220" "540 1138" "540 374"; do adb shell input swipe $at $at 900; sleep 8; shot "tell${at##* }"; done
+sleep 15; shot tell; browser
+adb shell am force-stop com.android.chrome
+adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 > /dev/null; sleep 20; shot told
+must "$first" "Back from the browser"
 echo "== killed like by a fault in the driver"
 adb root > /dev/null; sleep 4; adb wait-for-device
 adb shell kill -11 $(adb shell pidof $app); sleep 15
@@ -44,11 +58,8 @@ touch_on() {
   set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 echo "== to the form on GitHub and back"
-adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
-adb shell am set-debug-app --persistent com.android.chrome
 touch_on "report it on github"; sleep 25; shot form
-adb shell dumpsys activity activities | grep -oE 'dat=https://github[^ ]*' | sort -u | head -3
-adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q $app && echo "::warning::The browser did not open"
+browser
 adb shell am start -W -n $app/.MainActivity --activity-reorder-to-front > /dev/null; adb shell am force-stop com.android.chrome; sleep 3; shot again
 echo "== and on to the game"
 touch_on play; sleep 5; second=$(adb shell pidof $app)
